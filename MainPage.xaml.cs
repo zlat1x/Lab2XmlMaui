@@ -1,6 +1,9 @@
 ﻿using Lab2XmlMaui.Services;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Storage;
+using Microsoft.Maui.ApplicationModel; // для Launcher
+using System.Linq;
+using Lab2XmlMaui.Models;
 
 namespace Lab2XmlMaui;
 
@@ -145,80 +148,106 @@ public partial class MainPage : ContentPage
     }
 
     private async void OnSearchClicked(object sender, EventArgs e)
+{
+    if (string.IsNullOrWhiteSpace(_xmlPath) ||
+        AttributeNamePicker.SelectedItem is not string attributeName ||
+        AttributeValuePicker.SelectedItem is not string attributeValue)
     {
-        if (string.IsNullOrWhiteSpace(_xmlPath) ||
-            AttributeNamePicker.SelectedItem is not string attributeName ||
-            AttributeValuePicker.SelectedItem is not string attributeValue)
+        await DisplayAlert("Error", "Please load XML file and select attribute and value.", "OK");
+        return;
+    }
+
+    // Choose strategy based on picker
+    switch (MethodPicker.SelectedIndex)
+    {
+        case 0:
+            _searchContext.SetStrategy(_saxStrategy);
+            break;
+        case 1:
+            _searchContext.SetStrategy(_domStrategy);
+            break;
+        case 2:
+            _searchContext.SetStrategy(_linqStrategy);
+            break;
+        default:
+            _searchContext.SetStrategy(_saxStrategy);
+            break;
+    }
+
+    try
+    {
+        var results = _searchContext.Execute(_xmlPath, attributeName, attributeValue);
+
+        if (results.Count == 0)
         {
-            await DisplayAlert("Error", "Please load XML file and select attribute and value.", "OK");
+            OutputEditor.Text = "No elements found for given attribute value.";
+            await DisplayAlert("Info", "No elements found for given attribute value.", "OK");
             return;
         }
 
-        // Choose strategy based on picker
-        switch (MethodPicker.SelectedIndex)
-        {
-            case 0:
-                _searchContext.SetStrategy(_saxStrategy);
-                break;
-            case 1:
-                _searchContext.SetStrategy(_domStrategy);
-                break;
-            case 2:
-                _searchContext.SetStrategy(_linqStrategy);
-                break;
-            default:
-                _searchContext.SetStrategy(_saxStrategy);
-                break;
-        }
+        // Текстовий вивід внизу (як був)
+        OutputEditor.Text = string.Join(Environment.NewLine, results);
 
-        try
-        {
-            var results = _searchContext.Execute(_xmlPath, attributeName, attributeValue);
+        // Формуємо рядки для таблички
+        var rows = results
+            .Select((text, index) => new SearchResultRow
+            {
+                Index = index + 1,
+                Text = text
+            })
+            .ToList();
 
-            if (results.Count == 0)
-            {
-                OutputEditor.Text = "No elements found for given attribute value.";
-            }
-            else
-            {
-                OutputEditor.Text = string.Join(Environment.NewLine, results);
-            }
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Error", $"Search failed: {ex.Message}", "OK");
-        }
+        // ВІДКРИВАЄМО нове вікно з таблицею результатів
+        await Navigation.PushModalAsync(new ResultsPage(rows));
     }
+    catch (Exception ex)
+    {
+        await DisplayAlert("Error", $"Search failed: {ex.Message}", "OK");
+    }
+}
 
     private void OnClearClicked(object sender, EventArgs e)
-    {
-        ClearSearchParameters();
-        OutputEditor.Text = string.Empty;
-        UpdateButtonsState();
-    }
+{
+    // Не чіпаємо ItemsSource, тільки скидаємо вибори
+    AttributeNamePicker.SelectedIndex = -1;
+    AttributeValuePicker.ItemsSource = null;
+    AttributeValuePicker.SelectedIndex = -1;
+
+    OutputEditor.Text = string.Empty;
+
+    UpdateButtonsState();
+}
 
     private async void OnTransformClicked(object sender, EventArgs e)
+{
+    if (string.IsNullOrWhiteSpace(_xmlPath) || string.IsNullOrWhiteSpace(_xslPath))
     {
-        if (string.IsNullOrWhiteSpace(_xmlPath) || string.IsNullOrWhiteSpace(_xslPath))
-        {
-            await DisplayAlert("Error", "Please select both XML and XSL files.", "OK");
-            return;
-        }
-
-        try
-        {
-            string? folder = Path.GetDirectoryName(_xmlPath);
-            string outputPath = Path.Combine(folder ?? FileSystem.Current.AppDataDirectory, "result.html");
-
-            _transformService.Transform(_xmlPath, _xslPath, outputPath);
-
-            await DisplayAlert("Success", $"HTML file created:\n{outputPath}", "OK");
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Error", $"Transform failed: {ex.Message}", "OK");
-        }
+        await DisplayAlert("Error", "Please select both XML and XSL files.", "OK");
+        return;
     }
+
+    try
+    {
+        string? folder = Path.GetDirectoryName(_xmlPath);
+        string outputPath = Path.Combine(folder ?? FileSystem.Current.AppDataDirectory,
+                                         "result.html");
+
+        _transformService.Transform(_xmlPath, _xslPath, outputPath);
+
+        // Повідомлення, що все добре
+        await DisplayAlert("Success", $"HTML file created:\n{outputPath}", "OK");
+
+        // ВІДКРИТИ результат у браузері (дефолтна програма для .html)
+        await Launcher.Default.OpenAsync(new OpenFileRequest
+        {
+            File = new ReadOnlyFile(outputPath)
+        });
+    }
+    catch (Exception ex)
+    {
+        await DisplayAlert("Error", $"Transform failed: {ex.Message}", "OK");
+    }
+}
 
     private async void OnExitClicked(object sender, EventArgs e)
     {
@@ -228,9 +257,9 @@ public partial class MainPage : ContentPage
             "Yes",
             "No");
 
-            if (answer)
-    {
-        Application.Current?.Quit();
-    }
+		if (answer)
+		{
+			Application.Current?.Quit();
+		}
     }
 }
