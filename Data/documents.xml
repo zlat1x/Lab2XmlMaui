@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<archive>
+  <!-- different attribute counts on each element -->
+  <document id="1"
+            title="Основи мережевої безпеки"
+            author="Іваненко І.І."
+            faculty="ФКНК"
+            type="lecture"
+            created="2023-02-10" />
+
+  <document id="2"
+            title="Операційні системи. Лабораторні"
+            author="Петренко П.П."
+            faculty="ФКНК"
+            type="lab"
+            created="2022-11-01"
+            keywords="Linux, процеси"
+            size="2MB" />
+
+  <document id="3"
+            title="Алгоритми та структури даних"
+            author="Сидоренко С.С."
+            faculty="ФІТ"
+            type="methodical"
+            created="2021-09-15"
+            notes="чорновик" />
+
+  <document id="4"
+            title="Кібербезпека. Конспект"
+            author="Коваленко К.К."
+            faculty="ФКНК"
+            type="conspectus"
+            created="2024-03-01"
+            status="draft"
+            reviewer="д.ф.-м.н. Пупкін" />
+</archive>
