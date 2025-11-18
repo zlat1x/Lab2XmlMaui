@@ -228,9 +228,9 @@ public partial class MainPage : ContentPage
             "Yes",
             "No");
 
-        if (answer)
-        {
-            Application.Current.Quit();
-        }
+            if (answer)
+    {
+        Application.Current?.Quit();
+    }
     }
 }
