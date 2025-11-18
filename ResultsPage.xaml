@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:Lab2XmlMaui.Models"
              x:Class="Lab2XmlMaui.ResultsPage"
              Title="Search results">
 
@@ -10,22 +11,35 @@
                FontSize="20"
                HorizontalOptions="Center" />
 
-        <!-- Табличка: ліворуч номер, праворуч текст -->
+        <!-- заголовки таблиці -->
+        <Grid ColumnDefinitions="40,60,*,*,*,*,*" Padding="4">
+            <Label Text="#"    FontAttributes="Bold" />
+            <Label Text="Id"   Grid.Column="1" FontAttributes="Bold" />
+            <Label Text="Title" Grid.Column="2" FontAttributes="Bold" />
+            <Label Text="Author" Grid.Column="3" FontAttributes="Bold" />
+            <Label Text="Faculty" Grid.Column="4" FontAttributes="Bold" />
+            <Label Text="Type" Grid.Column="5" FontAttributes="Bold" />
+            <Label Text="Created" Grid.Column="6" FontAttributes="Bold" />
+        </Grid>
+
+        <!-- рядки таблиці -->
         <CollectionView x:Name="ResultsCollection"
                         HeightRequest="400">
             <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Grid ColumnDefinitions="50,*" Padding="4">
-                        <Label Text="{Binding Index}"
-                               FontAttributes="Bold"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center" />
-                        <Label Text="{Binding Text}"
-                               Grid.Column="1"
-                               LineBreakMode="WordWrap" />
-                    </Grid>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
+    <DataTemplate x:DataType="models:DocumentResultRow">
+        <Grid ColumnDefinitions="40,60,*,*,*,*,*" Padding="4">
+            <Label Text="{Binding Index}" />
+            <Label Grid.Column="1" Text="{Binding Id}" />
+            <Label Grid.Column="2" Text="{Binding Title}"
+                   LineBreakMode="WordWrap" />
+            <Label Grid.Column="3" Text="{Binding Author}" />
+            <Label Grid.Column="4" Text="{Binding Faculty}" />
+            <Label Grid.Column="5" Text="{Binding Type}" />
+            <Label Grid.Column="6" Text="{Binding Created}" />
+        </Grid>
+    </DataTemplate>
+</CollectionView.ItemTemplate>
+
         </CollectionView>
 
         <Button Text="Back"
