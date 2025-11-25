@@ -1,7 +1,7 @@
 ﻿using Lab2XmlMaui.Services;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Storage;
-using Microsoft.Maui.ApplicationModel; // для Launcher
+using Microsoft.Maui.ApplicationModel; 
 using System.Linq;
 using Lab2XmlMaui.Models;
 
@@ -24,14 +24,13 @@ public partial class MainPage : ContentPage
 
         _searchContext = new XmlSearchContext(_saxStrategy);
 
-        // Fill method picker
         MethodPicker.Items.Add("SAX API");
         MethodPicker.Items.Add("DOM API");
         MethodPicker.Items.Add("LINQ to XML");
         MethodPicker.SelectedIndex = 0;
     }
 
-    // --- UI helpers ---
+    //UI helpers
 
     private void UpdateButtonsState()
     {
@@ -53,7 +52,7 @@ public partial class MainPage : ContentPage
         MethodPicker.SelectedIndex = 0;
     }
 
-    // --- Event handlers ---
+    //Event handlers
 
     private async void OnLoadXmlClicked(object sender, EventArgs e)
     {
@@ -146,6 +145,31 @@ public partial class MainPage : ContentPage
 
         UpdateButtonsState();
     }
+    
+    private static DocumentResultRow BuildDocumentRow(string line, int index)
+{
+    static string Extract(string src, string key)
+    {
+        string pattern = key + "=\"";
+        int start = src.IndexOf(pattern, StringComparison.Ordinal);
+        if (start < 0) return string.Empty;
+        start += pattern.Length;
+        int end = src.IndexOf('"', start);
+        if (end < 0) return string.Empty;
+        return src.Substring(start, end - start);
+    }
+
+    return new DocumentResultRow
+    {
+        Index = index,
+        Id = Extract(line, "id"),
+        Title = Extract(line, "title"),
+        Author = Extract(line, "author"),
+        Faculty = Extract(line, "faculty"),
+        Type = Extract(line, "type"),
+        Created = Extract(line, "created")
+    };
+}
 
     private async void OnSearchClicked(object sender, EventArgs e)
 {
@@ -157,7 +181,7 @@ public partial class MainPage : ContentPage
         return;
     }
 
-    // Choose strategy based on picker
+    // вибір стратегії
     switch (MethodPicker.SelectedIndex)
     {
         case 0:
@@ -185,19 +209,12 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        // Текстовий вивід внизу (як був)
         OutputEditor.Text = string.Join(Environment.NewLine, results);
 
-        // Формуємо рядки для таблички
         var rows = results
-            .Select((text, index) => new SearchResultRow
-            {
-                Index = index + 1,
-                Text = text
-            })
+            .Select((line, i) => BuildDocumentRow(line, i + 1))
             .ToList();
 
-        // ВІДКРИВАЄМО нове вікно з таблицею результатів
         await Navigation.PushModalAsync(new ResultsPage(rows));
     }
     catch (Exception ex)
@@ -208,7 +225,6 @@ public partial class MainPage : ContentPage
 
     private void OnClearClicked(object sender, EventArgs e)
 {
-    // Не чіпаємо ItemsSource, тільки скидаємо вибори
     AttributeNamePicker.SelectedIndex = -1;
     AttributeValuePicker.ItemsSource = null;
     AttributeValuePicker.SelectedIndex = -1;
@@ -234,10 +250,8 @@ public partial class MainPage : ContentPage
 
         _transformService.Transform(_xmlPath, _xslPath, outputPath);
 
-        // Повідомлення, що все добре
         await DisplayAlert("Success", $"HTML file created:\n{outputPath}", "OK");
 
-        // ВІДКРИТИ результат у браузері (дефолтна програма для .html)
         await Launcher.Default.OpenAsync(new OpenFileRequest
         {
             File = new ReadOnlyFile(outputPath)

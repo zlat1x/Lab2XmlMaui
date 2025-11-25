@@ -3,7 +3,7 @@ using System.Xml;
 
 namespace Lab2XmlMaui.Services;
 
-// DOM search using XmlDocument
+//DOM search using XmlDocument
 public class DomXmlSearchStrategy : IXmlSearchStrategy
 {
     public List<string> Search(string xmlPath, string attributeName, string attributeValue)
@@ -13,7 +13,6 @@ public class DomXmlSearchStrategy : IXmlSearchStrategy
         var doc = new XmlDocument();
         doc.Load(xmlPath);
 
-        // all elements that have this attribute
         var nodes = doc.SelectNodes($"//*[@{attributeName}]");
 
         if (nodes == null)

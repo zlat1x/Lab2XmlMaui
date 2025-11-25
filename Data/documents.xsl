@@ -6,11 +6,40 @@
   <xsl:template match="/">
     <html>
       <head>
-        <title>Archive documents</title>
+        <meta charset="utf-8" />
+        <title>Electronic faculty archive</title>
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #f5f5f5;
+          }
+          h1 {
+            text-align: center;
+            margin-top: 20px;
+          }
+          table {
+            border-collapse: collapse;
+            margin: 20px auto;
+            min-width: 900px;
+            background-color: #1e1e1e;
+          }
+          th, td {
+            border: 1px solid #555;
+            padding: 8px 10px;
+            text-align: left;
+          }
+          th {
+            background-color: #5b4fff;
+          }
+          tr:nth-child(even) td {
+            background-color: #181818;
+          }
+        </style>
       </head>
       <body>
         <h1>Electronic faculty archive</h1>
-        <table border="1" cellpadding="4" cellspacing="0">
+        <table>
           <tr>
             <th>Id</th>
             <th>Title</th>

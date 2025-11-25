@@ -4,7 +4,7 @@ using System.Xml.Linq;
 
 namespace Lab2XmlMaui.Services;
 
-// Helper methods to inspect XML attributes
+//helper methods to inspect XML attributes
 public static class XmlMetadataHelper
 {
     public static List<string> GetAttributeNames(string xmlPath)
@@ -12,7 +12,7 @@ public static class XmlMetadataHelper
         XDocument doc = XDocument.Load(xmlPath);
 
         return doc.Root!
-            .Elements()            // <document> elements
+            .Elements()           
             .SelectMany(e => e.Attributes())
             .Select(a => a.Name.LocalName)
             .Distinct()

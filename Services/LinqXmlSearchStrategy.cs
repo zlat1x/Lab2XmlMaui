@@ -4,7 +4,7 @@ using System.Xml.Linq;
 
 namespace Lab2XmlMaui.Services;
 
-// LINQ to XML search using XDocument
+//LINQ to XML search using XDocument
 public class LinqXmlSearchStrategy : IXmlSearchStrategy
 {
     public List<string> Search(string xmlPath, string attributeName, string attributeValue)
@@ -14,7 +14,7 @@ public class LinqXmlSearchStrategy : IXmlSearchStrategy
         XDocument doc = XDocument.Load(xmlPath);
 
         var matches = doc
-            .Descendants() // all elements in document
+            .Descendants() //all elements in document
             .Where(e => (string?)e.Attribute(attributeName) == attributeValue);
 
         foreach (var element in matches)

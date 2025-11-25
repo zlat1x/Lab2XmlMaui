@@ -5,11 +5,9 @@ namespace Lab2XmlMaui;
 
 public partial class ResultsPage : ContentPage
 {
-    public ResultsPage(IList<SearchResultRow> rows)
+    public ResultsPage(IList<DocumentResultRow> rows)
     {
         InitializeComponent();
-
-        // просто прив'язуємо список до CollectionView
         ResultsCollection.ItemsSource = rows;
     }
 

@@ -3,7 +3,7 @@ using System.Xml.Xsl;
 
 namespace Lab2XmlMaui.Services;
 
-// Service for XML -> HTML transform using XSLT
+//service for XML -> HTML transform using XSLT
 public class XmlTransformService
 {
     public void Transform(string xmlPath, string xslPath, string outputHtmlPath)
@@ -11,7 +11,7 @@ public class XmlTransformService
         var xslt = new XslCompiledTransform();
         xslt.Load(xslPath);
 
-        // OutputSettings can be null, so use default settings in that case
+        //null -> use default 
         XmlWriterSettings settings = xslt.OutputSettings ?? new XmlWriterSettings();
 
         using XmlWriter writer = XmlWriter.Create(outputHtmlPath, settings);

@@ -3,7 +3,7 @@ using System.Xml;
 
 namespace Lab2XmlMaui.Services;
 
-// SAX-style search using XmlReader
+//SAX-style search using XmlReader
 public class SaxXmlSearchStrategy : IXmlSearchStrategy
 {
     public List<string> Search(string xmlPath, string attributeName, string attributeValue)
@@ -26,7 +26,6 @@ public class SaxXmlSearchStrategy : IXmlSearchStrategy
 
                 if (value == attributeValue)
                 {
-                    // Collect all attributes of this element
                     var attrs = new List<string>();
 
                     if (reader.MoveToFirstAttribute())
@@ -36,7 +35,7 @@ public class SaxXmlSearchStrategy : IXmlSearchStrategy
                             attrs.Add($"{reader.Name}=\"{reader.Value}\"");
                         } while (reader.MoveToNextAttribute());
 
-                        reader.MoveToElement(); // go back to element
+                        reader.MoveToElement(); 
                     }
 
                     results.Add($"{reader.Name}: {string.Join(", ", attrs)}");

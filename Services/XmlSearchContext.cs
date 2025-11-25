@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Lab2XmlMaui.Services;
 
-// Context holding current strategy
+//context holding current strategy
 public class XmlSearchContext
 {
     private IXmlSearchStrategy _strategy;
